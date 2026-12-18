@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OLT ZTE C300 / C320: guia de comandos</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --line:#e3e6ea; --txt:#1d2329; --mut:#66707a; --cmd:#0f3d66; --hover:#f3f5f8; --link:#1d5fa8; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:1240px; margin:0 auto; padding:32px 20px 80px; }
+  a { color:var(--link); }
+  h1 { font-size:26px; line-height:1.3; margin:0 0 12px; }
+  h2 { font-size:20px; margin:48px 0 12px; padding-top:8px; border-top:1px solid var(--line); }
+  h3 { font-size:16px; margin:28px 0 8px; }
+  h2, h3 { scroll-margin-top:16px; }
+  hr { display:none; }
+  code { font:13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background:#eceff3; padding:1px 5px; border-radius:4px; }
+  blockquote { margin:12px 0; padding:10px 14px; background:#fff8eb; border-left:3px solid #d97706; border-radius:4px; }
+  blockquote p, blockquote ul { margin:4px 0; }
+  .tabela { overflow-x:auto; margin:12px 0; }
+  table { border-collapse:collapse; width:100%; background:var(--card); font-size:14px; }
+  th, td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; }
+  th { background:#eef1f4; }
+  .toc-lista ol, .toc-lista ul { margin:0; }
+
+  .bloco { background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; margin:12px 0; }
+  .barra { display:flex; justify-content:space-between; align-items:center; min-height:36px; padding:4px 12px; border-bottom:1px solid var(--line); font-size:13px; color:var(--mut); }
+  .barra button { font:inherit; font-size:13px; color:var(--txt); border:1px solid var(--line); background:#fff; border-radius:6px; padding:3px 10px; cursor:pointer; }
+  .barra button:hover { border-color:#b8c0c8; }
+  .barra button:focus-visible { outline:2px solid #3b82f6; outline-offset:2px; }
+  .linhas { font:13.5px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding:8px 0; }
+  .l { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:24px; padding:0 12px; }
+  .l:hover { background:var(--hover); }
+  .l.gap { height:10px; }
+  .l.gap:hover { background:none; }
+  .c { color:var(--cmd); white-space:pre-wrap; word-break:break-word; padding-left:3ch; text-indent:-3ch; }
+  .n { color:var(--mut); font-family:system-ui, sans-serif; font-size:13.5px; }
+  .l.sec .n { color:var(--txt); font-weight:600; }
+  .warn { color:#b45309; font-weight:600; }
+  .saida { background:#fbfbfc; }
+  .saida .linhas { overflow-x:auto; }
+  .saida .l { grid-template-columns:max-content minmax(12em,1fr); min-width:max-content; width:100%; }
+  .saida .c { white-space:pre; padding-left:0; text-indent:0; }
+  .saida .c { color:#3a4148; }
+  .saida .n { color:#b45309; }
+  .topo { position:fixed; right:16px; bottom:16px; background:#fff; border:1px solid var(--line); border-radius:6px; padding:6px 10px; font-size:13px; text-decoration:none; color:var(--txt); }
+  @media (max-width:700px) {
+    .l { grid-template-columns:1fr; gap:0; padding:3px 12px; }
+    .n { padding-left:3ch; }
+    .saida .l { grid-template-columns:max-content max-content; gap:16px; }
+  }
+</style>
+</head>
+<body>
+<main id="inicio">
+<h1 id="olt-zte-c300--c320-guia-de-comandos-tradução-pt-br">OLT ZTE C300 / C320: guia de comandos (tradução PT-BR)</h1>
+<p>Tradução e organização dos documentos do repositório
+<a href="https://github.com/denniseptian/ZTE-C300" target="_blank" rel="noopener">denniseptian/ZTE-C300</a>, originalmente em indonésio
+(com partes em inglês). Os comandos foram mantidos como no original; os comentários foram acrescentados
+para explicar o que cada um faz.</p>
+<blockquote>
+<p><strong>Como ler os blocos</strong></p>
+<ul>
+<li>O comando fica à esquerda e o que ele faz, à direita.</li>
+<li><strong>Copiar comandos</strong> copia só os comandos, sem os comentários, pronto para colar.</li>
+<li>Blocos marcados como <strong>Saída</strong> mostram o que o equipamento responde.</li>
+</ul>
+</blockquote>
+<hr />
+<h2 id="sumário">Sumário</h2>
+<ol>
+<li><a href="#1-conceitos-e-nomenclatura">Conceitos e nomenclatura</a></li>
+<li><a href="#2-configuração-inicial-da-olt">Configuração inicial da OLT</a></li>
+<li><a href="#3-configuração-após-reset-de-fábrica">Configuração após reset de fábrica</a></li>
+<li><a href="#4-consultar-rack-placas-e-configuração">Consultar rack, placas e configuração</a></li>
+<li><a href="#5-registrar-provisionar-uma-onu-nova">Registrar (provisionar) uma ONU nova</a></li>
+<li><a href="#6-comandos-de-diagnóstico-da-onuont">Comandos de diagnóstico da ONU/ONT</a></li>
+<li><a href="#7-ações-na-onuont-reboot-reset-portas-dhcp">Ações na ONU/ONT (reboot, reset, portas, DHCP)</a></li>
+<li><a href="#8-diagnóstico-da-olt">Diagnóstico da OLT (uptime, placas, CPU, temperatura, uplink, VLAN)</a></li>
+<li><a href="#9-trocar-o-sn-de-uma-onu">Trocar o SN de uma ONU</a></li>
+<li><a href="#10-liberar-acesso-web-da-onu-pela-wan">Liberar acesso web da ONU pela WAN</a></li>
+<li><a href="#11-modelo-de-configuração-pppoe-pon-onu-mng">Modelo de configuração PPPoE (pon-onu-mng)</a></li>
+<li><a href="#12-modelo-de-perfil-gpon">Modelo de perfil GPON (bridge/rota com PPPoE na ONU)</a></li>
+<li><a href="#13-cadastro-de-tipos-de-onu-onu-type">Cadastro de tipos de ONU (onu-type)</a></li>
+<li><a href="#14-mikrotik-load-balance-pcc--failover">MikroTik: Load Balance (PCC) + Failover</a></li>
+<li><a href="#15-glossário">Glossário</a></li>
+<li><a href="#16-observações-e-cuidados">Observações e cuidados</a></li>
+<li><a href="#17-mapa-dos-arquivos-originais">Mapa dos arquivos originais</a></li>
+</ol>
+<hr />
+<h2 id="1-conceitos-e-nomenclatura">1. Conceitos e nomenclatura</h2>
+<div class="tabela"><table>
+<thead>
+<tr>
+<th>Termo</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OLT</strong></td>
+<td>Equipamento central da rede GPON (aqui, ZTE C300/C320).</td>
+</tr>
+<tr>
+<td><strong>ONU / ONT</strong></td>
+<td>Equipamento do cliente (modem/roteador óptico). Os textos usam os dois nomes como sinônimos.</td>
+</tr>
+<tr>
+<td><code>gpon-olt_R/S/P</code></td>
+<td>Porta PON da OLT. <code>R</code> = rack, <code>S</code> = slot (placa), <code>P</code> = porta. Ex.: <code>gpon-olt_1/2/5</code> = rack 1, slot 2, porta PON 5.</td>
+</tr>
+<tr>
+<td><code>gpon-onu_R/S/P:N</code></td>
+<td>ONU número <code>N</code> dentro da porta PON. Ex.: <code>gpon-onu_1/2/5:4</code> = ONU 4 da porta 1/2/5.</td>
+</tr>
+<tr>
+<td><code>interface gpon-onu_...</code></td>
+<td>Configuração <strong>do lado da OLT</strong> para aquela ONU (T-CONT, GEM port, VLAN, banda).</td>
+</tr>
+<tr>
+<td><code>pon-onu-mng gpon-onu_...</code></td>
+<td>Configuração <strong>dentro da ONU</strong>, enviada pela OLT via OMCI (WAN, PPPoE, Wi-Fi, portas LAN).</td>
+</tr>
+<tr>
+<td><strong>T-CONT</strong></td>
+<td>"Contêiner" de banda de subida (upstream) da ONU; usa um perfil de banda (DBA).</td>
+</tr>
+<tr>
+<td><strong>GEM port</strong></td>
+<td>Canal lógico de tráfego dentro da PON; fica associado a um T-CONT.</td>
+</tr>
+<tr>
+<td><strong>vport / service-port</strong></td>
+<td>Ligação entre a GEM port e a VLAN da rede.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="2-configuração-inicial-da-olt">2. Configuração inicial da OLT</h2>
+<p><em>Original: <code>00. Config Awal OLT</code> ("Configuração inicial da OLT").</em></p>
+<p><strong>Tradução do texto:</strong>
+Conecte o MikroTik na porta de gerência 10/100 da OLT para acessá-la remotamente.
+No MikroTik, a interface ligada a essa porta 10/100 recebe o IP <code>136.1.1.1/24</code>; em seguida teste com
+<code>ping 136.1.1.100</code> (IP da OLT).</p>
+<p>Para a OLT se conectar ao <strong>NetNumen</strong> (software de gerência da ZTE), configure-a assim
+(acesse via telnet em <code>136.1.1.100</code> e cole a configuração abaixo).</p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">conf t</span><span class="n">Entra no modo de configuração global</span></div><div class="l"><span class="c">line telnet idle-timeout 1000</span><span class="n">Tempo de inatividade da sessão telnet antes de desconectar (em minutos)</span></div><div class="l"><span class="c">snmp-server community public view allview rw</span><span class="n">Cria a comunidade SNMP &quot;public&quot; com leitura e escrita (rw) em todas as views <strong class="warn">ATENÇÃO: &quot;public&quot; com rw é inseguro; em produção use outro nome de comunidade</strong></span></div><div class="l"><span class="c">snmp-server host 136.1.1.100 trap version 2c public enable NOTIFICATIONS server-index 1 udp-port 162</span><span class="n">Envia traps SNMP v2c para o servidor de gerência (NetNumen), porta UDP 162</span></div><div class="l"><span class="c">snmp-server enable trap</span><span class="n">Liga o envio de traps SNMP</span></div><div class="l"><span class="c">ip route 0.0.0.0 0.0.0.0 136.1.1.1</span><span class="n">Rota padrão da OLT apontando para o MikroTik</span></div><div class="l"><span class="c">end</span><span class="n">Sai do modo de configuração</span></div><div class="l"><span class="c">write</span><span class="n">Grava a configuração na memória (sem isso, perde ao reiniciar)</span></div></div></div>
+<blockquote>
+<p>Observação: o original configura o <em>trap host</em> com o próprio IP da OLT (<code>136.1.1.100</code>).
+Normalmente o <em>trap host</em> é o IP do servidor NetNumen. Ajuste conforme sua rede.</p>
+</blockquote>
+<hr />
+<h2 id="3-configuração-após-reset-de-fábrica">3. Configuração após reset de fábrica</h2>
+<p><em>Original: seção "Dijalankan jika habis direset" ("Executar se a OLT acabou de ser resetada").</em></p>
+<p>Depois de um reset, a OLT perde o cadastro de rack, placas e perfis. Este bloco recria tudo.</p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">conf t</span><span class="n"></span></div><div class="l gap"></div><div class="l sec"><span class="c"></span><span class="n">Acesso remoto e SNMP (mesmo bloco da seção 2)</span></div><div class="l"><span class="c">line telnet idle-timeout 1000</span><span class="n"></span></div><div class="l"><span class="c">snmp-server community public view allview rw</span><span class="n"></span></div><div class="l"><span class="c">snmp-server host 136.1.1.100 trap version 2c public enable NOTIFICATIONS server-index 1 udp-port 162</span><span class="n"></span></div><div class="l"><span class="c">snmp-server enable trap</span><span class="n"></span></div><div class="l"><span class="c">ip route 0.0.0.0 0.0.0.0 136.1.1.1</span><span class="n"></span></div><div class="l gap"></div><div class="l sec"><span class="c"></span><span class="n">Cadastro do hardware</span></div><div class="l"><span class="c">add-rack rackno 1 racktype C320Rack</span><span class="n">Cadastra o rack 1 do tipo C320</span></div><div class="l"><span class="c">add-shelf shelfno 1 shelftype C320_SHELF</span><span class="n">Cadastra o shelf (chassi) 1 do tipo C320</span></div><div class="l"><span class="c">add-card slotno 3 PRAM</span><span class="n">Cadastra a placa de alimentação (PRAM) no slot 3</span></div><div class="l"><span class="c">add-card slotno 1 GTGO</span><span class="n">Cadastra a placa GPON GTGO (8 portas PON) no slot 1</span></div><div class="l"><span class="c">add-subcard slotno 4 subcardno 1 UCDC/1</span><span class="n">Cadastra a subplaca de uplink/controle UCDC no slot 4</span></div><div class="l"><span class="c">set-pnp enable</span><span class="n">Liga o plug-and-play (reconhecimento automático de placas)</span></div><div class="l gap"></div><div class="l sec"><span class="c"></span><span class="n">Ventilação</span></div><div class="l"><span class="c">fan control temp_level 30 35 40 50</span><span class="n">Faixas de temperatura (°C) que mudam a velocidade dos ventiladores</span></div><div class="l"><span class="c">fan high-threshold 65</span><span class="n">Temperatura (°C) a partir da qual o ventilador vai para velocidade máxima</span></div><div class="l gap"></div><div class="l sec"><span class="c"></span><span class="n">Perfis de banda GPON</span></div><div class="l"><span class="c">gpon</span><span class="n"></span></div><div class="l"><span class="c">  profile tcont 100M type 1 fixed 100000</span><span class="n">Perfil de T-CONT &quot;100M&quot;: tipo 1 (banda fixa) de 100.000 kbps = 100 Mbps</span></div><div class="l"><span class="c">  profile traffic UP100M sir 100000 pir 120000</span><span class="n">Perfil de tráfego de subida: SIR (garantido) 100 Mbps, PIR (máximo) 120 Mbps</span></div><div class="l"><span class="c">  profile traffic DW100M sir 100000 pir 120000</span><span class="n">Perfil de tráfego de descida: SIR 100 Mbps, PIR 120 Mbps</span></div><div class="l"><span class="c">exit</span><span class="n"></span></div><div class="l gap"></div><div class="l sec"><span class="c"></span><span class="n">Perfis de VLAN usados na WAN da ONU</span></div><div class="l"><span class="c">gpon</span><span class="n"></span></div><div class="l"><span class="c">  onu profile vlan PPPoE tag-mode tag cvlan 600</span><span class="n">Perfil &quot;PPPoE&quot;: WAN com tag na VLAN 600</span></div><div class="l"><span class="c">  onu profile vlan HOTSPOT tag-mode tag cvlan 500</span><span class="n">Perfil &quot;HOTSPOT&quot;: WAN com tag na VLAN 500</span></div><div class="l"><span class="c">exit</span><span class="n"></span></div><div class="l gap"></div><div class="l sec"><span class="c"></span><span class="n">Cadastro dos modelos de ONU</span></div><div class="l"><span class="c">pon</span><span class="n"></span></div><div class="l"><span class="c">onu-type ZTE-F660 gpon description 4ETH,2POTS,WIFI service-mgmt-via-non-omci wifi enable</span><span class="n">Modelo ZTE-F660: 4 portas Ethernet, 2 portas de telefone (POTS), Wi-Fi; permite gerenciar o Wi-Fi por fora do OMCI</span></div><div class="l"><span class="c">onu-type ZTE-F660 gpon max-tcont 7 max-gemport 32 max-switch-perslot 8 max-flow-perswitch 32 max-iphost 5</span><span class="n">Limites do modelo: T-CONTs, GEM ports, switches, flows e ip-hosts</span></div><div class="l"><span class="c">onu-type-if ZTE-F660 eth_0/1-4</span><span class="n">Interfaces físicas do modelo</span></div><div class="l"><span class="c">onu-type-if ZTE-F660 pots_0/1-2</span><span class="n"></span></div><div class="l"><span class="c">onu-type-if ZTE-F660 wifi_0/1-4</span><span class="n"></span></div><div class="l"><span class="c">onu-type ZTE-F609 gpon description 4ETH,2POTS,WIFI service-mgmt-via-non-omci wifi enable</span><span class="n">Mesmo cadastro para o modelo ZTE-F609</span></div><div class="l"><span class="c">onu-type ZTE-F609 gpon max-tcont 7 max-gemport 32 max-switch-perslot 8 max-flow-perswitch 32 max-iphost 5</span><span class="n"></span></div><div class="l"><span class="c">onu-type-if ZTE-F609 eth_0/1-4</span><span class="n"></span></div><div class="l"><span class="c">onu-type-if ZTE-F609 pots_0/1-2</span><span class="n"></span></div><div class="l"><span class="c">onu-type-if ZTE-F609 wifi_0/1-4</span><span class="n"></span></div><div class="l"><span class="c">exit</span><span class="n"></span></div><div class="l gap"></div><div class="l sec"><span class="c"></span><span class="n">Uplink</span></div><div class="l"><span class="c">interface gei_1/4/3</span><span class="n">Porta de uplink gigabit (slot 4, porta 3)</span></div><div class="l"><span class="c">switchport mode trunk</span><span class="n">Modo trunk (passa várias VLANs com tag)</span></div><div class="l"><span class="c">switchport vlan 600 tag</span><span class="n">Libera a VLAN 600 com tag nesse uplink</span></div><div class="l"><span class="c">exit</span><span class="n"></span></div></div></div>
+<blockquote>
+<p>Lembre-se de executar <code>write</code> no final para gravar.</p>
+</blockquote>
+<hr />
+<h2 id="4-consultar-rack-placas-e-configuração">4. Consultar rack, placas e configuração</h2>
+<p><em>Original: "Untuk melihat rack" ("Para ver o rack").</em></p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">show rack</span><span class="n">Mostra o rack cadastrado</span></div><div class="l"><span class="c">show shelf</span><span class="n">Mostra o shelf (chassi)</span></div><div class="l"><span class="c">show card</span><span class="n">Mostra as placas e o status de cada slot</span></div><div class="l"><span class="c">show subcard</span><span class="n">Mostra as subplacas</span></div><div class="l"><span class="c">show running-config</span><span class="n">Mostra toda a configuração em uso</span></div><div class="l"><span class="c">show gpon onu uncfg</span><span class="n">Lista ONUs conectadas mas ainda não cadastradas (uncfg = unconfigured)</span></div><div class="l"><span class="c">show gpon onu state</span><span class="n">Mostra o estado de todas as ONUs</span></div></div></div>
+<hr />
+<h2 id="5-registrar-provisionar-uma-onu-nova">5. Registrar (provisionar) uma ONU nova</h2>
+<p><em>Originais: "Untuk mengadopsi / meregister modem yg baru dipasang" ("Para adotar/registrar o modem
+recém-instalado"), <code>12. Cek Onu Baru atau Belum Terdaftar</code> ("Ver ONU nova ou ainda não registrada") e
+<code>Daftar ONU Baru (UNCFG)</code> ("Registrar ONU nova").</em></p>
+<h3 id="51-ver-onus-ainda-não-registradas">5.1 Ver ONUs ainda não registradas</h3>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">show gpon onu uncfg</span><span class="n">Lista ONUs ligadas na fibra mas sem cadastro; mostra a porta PON e o número de série (SN)</span></div></div></div>
+<h3 id="52-cadastrar-a-onu-na-porta-pon">5.2 Cadastrar a ONU na porta PON</h3>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">interface gpon-olt_1/1/1</span><span class="n">Entra na porta PON onde a ONU apareceu</span></div><div class="l"><span class="c">  onu 1 type ZTE-F609 sn ZTEGC86CCB88</span><span class="n">Cadastra a ONU número 1 (1 a 128), modelo ZTE-F609, autenticada pelo número de série</span></div><div class="l"><span class="c">exit</span><span class="n"></span></div></div></div>
+<p>Forma genérica:</p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">interface gpon-olt_1/9/1</span><span class="n"></span></div><div class="l"><span class="c">  onu ONU_NUMBER type ZTE-F609 sn ONU_SERIAL</span><span class="n">ONU_NUMBER = número livre na porta (1-128); ONU_SERIAL = SN visto no &quot;show gpon onu uncfg&quot;</span></div><div class="l"><span class="c">exit</span><span class="n"></span></div></div></div>
+<h3 id="53-configurar-a-onu-do-lado-da-olt-banda-e-vlan">5.3 Configurar a ONU do lado da OLT (banda e VLAN)</h3>
+<p>Exemplo com dois serviços: internet (HSI, VLAN 600) e hotspot (HOT, VLAN 500).</p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">interface gpon-onu_1/1/1:1</span><span class="n"></span></div><div class="l"><span class="c">  name PEMDA</span><span class="n">Nome curto da ONU (aparece nas consultas)</span></div><div class="l"><span class="c">  description 1$$PEMDA$$</span><span class="n">Descrição livre</span></div><div class="l"><span class="c">  sn-bind enable sn</span><span class="n">Amarra a ONU ao SN cadastrado (outra ONU não assume essa posição)</span></div><div class="l"><span class="c">  tcont 1 name HSI profile 100M</span><span class="n">T-CONT 1 (internet) usando o perfil de banda &quot;100M&quot;</span></div><div class="l"><span class="c">  tcont 2 name HOT profile 100M</span><span class="n">T-CONT 2 (hotspot) usando o perfil &quot;100M&quot;</span></div><div class="l"><span class="c">  gemport 1 name HSI unicast tcont 1 dir both</span><span class="n">GEM port 1 ligada ao T-CONT 1, tráfego nos dois sentidos</span></div><div class="l"><span class="c">  gemport 1 traffic-limit upstream UP100M downstream DW100M</span><span class="n">Limita a GEM port 1: subida UP100M, descida DW100M</span></div><div class="l"><span class="c">  gemport 2 name HOT unicast tcont 2 dir both</span><span class="n">GEM port 2 ligada ao T-CONT 2</span></div><div class="l"><span class="c">  gemport 2 traffic-limit upstream UP100M downstream DW100M</span><span class="n"></span></div><div class="l"><span class="c">  switchport mode hybrid vport 1</span><span class="n">Cria as vports 1 e 2 em modo híbrido</span></div><div class="l"><span class="c">  switchport mode hybrid vport 2</span><span class="n"></span></div><div class="l"><span class="c">  service-port 1 vport 1 user-vlan 600 vlan 600</span><span class="n">Liga a vport 1 à VLAN 600 (VLAN do cliente 600 -&gt; VLAN da rede 600)</span></div><div class="l"><span class="c">  service-port 2 vport 2 user-vlan 500 vlan 500</span><span class="n">Liga a vport 2 à VLAN 500</span></div><div class="l"><span class="c">  pppoe-plus enable sport 1</span><span class="n">Liga o PPPoE+ (insere informações da porta no PPPoE, útil para identificar o cliente no BRAS)</span></div><div class="l"><span class="c">  pppoe-plus trust true replace sport 1</span><span class="n">Confia no PPPoE+ e substitui a informação recebida</span></div><div class="l"><span class="c">exit</span><span class="n"></span></div></div></div>
+<h3 id="54-configurar-a-onu-por-dentro-wan-pppoe-wi-fi-lan">5.4 Configurar a ONU por dentro (WAN PPPoE, Wi-Fi, LAN)</h3>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">pon-onu-mng gpon-onu_1/1/1:1</span><span class="n"></span></div><div class="l"><span class="c">  service HSI type internet gemport 1 cos 0 vlan 600</span><span class="n">Serviço de internet na GEM port 1, prioridade (CoS) 0, VLAN 600</span></div><div class="l"><span class="c">  service HOT type internet gemport 2 cos 0 vlan 500</span><span class="n">Serviço de hotspot na GEM port 2, VLAN 500</span></div><div class="l"><span class="c">  wan-ip 1 mode pppoe username testing123@babel password 123456 vlan-profile PPPoE host 1</span><span class="n">WAN 1 da ONU em modo PPPoE, com usuário/senha e perfil de VLAN &quot;PPPoE&quot;</span></div><div class="l"><span class="c">  wan-ip 1 ping-response enable traceroute-response enable</span><span class="n">Permite que a WAN responda a ping e traceroute</span></div><div class="l"><span class="c">  interface wifi wifi_0/1 state lock</span><span class="n">Desliga os SSIDs 1 e 4</span></div><div class="l"><span class="c">  interface wifi wifi_0/4 state lock</span><span class="n"></span></div><div class="l"><span class="c">  wifi enable channel 1</span><span class="n">Liga o Wi-Fi no canal 1</span></div><div class="l"><span class="c">  ssid auth wep wifi_0/1 open-system</span><span class="n">Autenticação &quot;open-system&quot; nos SSIDs 1 a 4 (sem senha) <strong class="warn">ATENÇÃO: Wi-Fi aberto; em produção configure WPA2</strong></span></div><div class="l"><span class="c">  ssid auth wep wifi_0/2 open-system</span><span class="n"></span></div><div class="l"><span class="c">  ssid auth wep wifi_0/3 open-system</span><span class="n"></span></div><div class="l"><span class="c">  ssid auth wep wifi_0/4 open-system</span><span class="n"></span></div><div class="l"><span class="c">  ssid ctrl wifi_0/1 name 1</span><span class="n">Nomes (SSID) das redes</span></div><div class="l"><span class="c">  ssid ctrl wifi_0/2 name My-WIFI</span><span class="n"></span></div><div class="l"><span class="c">  ssid ctrl wifi_0/3 name HOTSPOTKU</span><span class="n"></span></div><div class="l"><span class="c">  ssid ctrl wifi_0/4 name 2</span><span class="n"></span></div><div class="l"><span class="c">  wan 1 ethuni 1,2,3 ssid 2 service internet host 1</span><span class="n">Vincula a WAN 1 (internet) às portas LAN 1, 2, 3 e ao SSID 2</span></div><div class="l"><span class="c">  vlan port eth_0/4 mode tag vlan 500</span><span class="n">Porta LAN 4 e SSID 3 em bridge na VLAN 500 (hotspot)</span></div><div class="l"><span class="c">  vlan port wifi_0/3 mode tag vlan 500</span><span class="n"></span></div><div class="l"><span class="c">  dhcp-ip ethuni eth_0/4 from-internet</span><span class="n">Na porta LAN 4 o IP vem da rede (DHCP do provedor), não da ONU</span></div><div class="l"><span class="c">exit</span><span class="n"></span></div></div></div>
+<hr />
+<h2 id="6-comandos-de-diagnóstico-da-onuont">6. Comandos de diagnóstico da ONU/ONT</h2>
+<p><em>Originais: <code>00. Perintah Dasar OLT</code> ("Comandos básicos da OLT") e arquivos <code>01</code> a <code>08</code>, <code>11</code>.</em></p>
+<h3 id="61-ver-a-configuração-da-onu-do-lado-da-olt">6.1 Ver a configuração da ONU do lado da OLT</h3>
+<p><em><code>01. Cek Detail Config di Interface ke arah ONT</code> ("Ver detalhes da configuração da interface em direção à ONT").</em></p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">show run interface gpon-onu_1/2/5:4</span><span class="n">Mostra a configuração da ONU 4 da porta 1/2/5</span></div></div></div>
+<div class="bloco saida"><div class="barra"><span>Saída</span></div><div class="linhas"><div class="l"><span class="c">interface gpon-onu_1/2/5:4</span><span class="n"></span></div><div class="l"><span class="c">  name Customer-1</span><span class="n"></span></div><div class="l"><span class="c">  description Internet-Customer-1</span><span class="n"></span></div><div class="l"><span class="c">  tcont 1 name acsata profile UP-50M</span><span class="n"></span></div><div class="l"><span class="c">  gemport 1 name Internet unicast tcont 1 dir both</span><span class="n"></span></div><div class="l"><span class="c">  gemport 1 traffic-limit upstream DOWN-50M downstream DOWN-50M</span><span class="n"></span></div><div class="l"><span class="c">  switchport mode hybrid vport 1</span><span class="n"></span></div><div class="l"><span class="c">  service-port 1 vport 1 user-vlan 1247 vlan 1247 svlan 1402</span><span class="n"></span></div><div class="l"><span class="c">!</span><span class="n"></span></div><div class="l"><span class="c">end</span><span class="n"></span></div></div></div>
+<blockquote>
+<p><code>svlan 1402</code> indica QinQ: a VLAN do cliente (1247) é encapsulada dentro da VLAN 1402.
+<code>tcont 1 gap mode2</code> (aparece em outro exemplo) ajusta o modo de intervalo do T-CONT.</p>
+</blockquote>
+<h3 id="62-ver-o-estado-da-onu-onlineoffline">6.2 Ver o estado da ONU (online/offline)</h3>
+<p><em><code>02. Cek Status Interface ONT</code> ("Ver status da interface da ONT").</em></p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">show gpon onu state gpon-olt_1/2/5 4</span><span class="n">Sintaxe: show gpon onu state &lt;porta PON&gt; &lt;número da ONU&gt;</span></div><div class="l"><span class="c">show gpon onu state gpon-olt_1/2/5 5</span><span class="n"></span></div><div class="l"><span class="c">sho gpon onu sta gpon-olt_1/4/1 2</span><span class="n">Forma abreviada usada em outro exemplo</span></div></div></div>
+<div class="bloco saida"><div class="barra"><span>Saída</span></div><div class="linhas"><div class="l"><span class="c">OnuIndex               Admin State  OMCC State   O7 State     Phase State</span><span class="n"></span></div><div class="l"><span class="c">gpon-onu_1/2/5:4       enable       disable      unknown      LOS</span><span class="n">link caído</span></div><div class="l"><span class="c">gpon-onu_1/2/5:5       enable       enable       operation    working</span><span class="n">link ativo (normal)</span></div></div></div>
+<ul>
+<li><code>working</code> = ONU funcionando normalmente.</li>
+<li><code>LOS</code> (Loss Of Signal) = sem sinal óptico: fibra rompida, conector, ONU sem fibra.</li>
+<li><code>DyingGasp</code> (no histórico) = a ONU perdeu energia (foi desligada da tomada).</li>
+</ul>
+<h3 id="63-ver-o-nível-de-sinal-óptico">6.3 Ver o nível de sinal óptico</h3>
+<p><em><code>03. Cek Nilai Optik ONT</code> ("Ver valores ópticos da ONT").</em></p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">show pon power attenuation gpon-onu_1/2/5:5</span><span class="n">Mostra potência de transmissão/recepção da OLT e da ONU e a atenuação da fibra</span></div></div></div>
+<div class="bloco saida"><div class="barra"><span>Saída</span></div><div class="linhas"><div class="l"><span class="c">           OLT                  ONU              Attenuation</span><span class="n"></span></div><div class="l"><span class="c"> up      Rx :-20.850(dbm)      Tx:2.868(dbm)        23.718(dB)</span><span class="n"></span></div><div class="l"><span class="c"> down    Tx :4.230(dbm)        Rx:-18.210(dbm)      22.440(dB)</span><span class="n"></span></div></div></div>
+<ul>
+<li><code>up</code> = sentido ONU -&gt; OLT; <code>down</code> = sentido OLT -&gt; ONU.</li>
+<li>
+<p><code>Rx</code> da ONU é o sinal que chega no cliente. Em geral, entre -8 e -27 dBm é aceitável
+  (quanto mais perto de -27, pior).</p>
+</li>
+<li>
+<p><code>Rx :no signal</code> = a OLT não recebe nada da ONU (ONU desligada ou fibra com problema).</p>
+</li>
+</ul>
+<h3 id="64-ver-o-tráfego-da-onu-em-tempo-real">6.4 Ver o tráfego da ONU em tempo real</h3>
+<p><em><code>04. Cek Utilisasi Bandwith Link ONT Real Time</code> ("Ver utilização de banda do link da ONT em tempo real").</em></p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">show interface gpon-onu_1/2/5:5</span><span class="n">Mostra taxa de entrada/saída (Bps e pacotes por segundo) e % de uso da banda</span></div></div></div>
+<div class="bloco saida"><div class="barra"><span>Saída</span></div><div class="linhas"><div class="l"><span class="c">ONU statistic:</span><span class="n"></span></div><div class="l"><span class="c">   Input rate :               1411 Bps                9 pps</span><span class="n"></span></div><div class="l"><span class="c">   Output rate:               1423 Bps                9 pps</span><span class="n"></span></div><div class="l"><span class="c">   Input bandwidth throughput :0.0%</span><span class="n"></span></div><div class="l"><span class="c">   Output bandwidth throughput: N/A</span><span class="n"></span></div></div></div>
+<h3 id="65-ver-detalhes-tempo-online-e-histórico-de-quedas">6.5 Ver detalhes, tempo online e histórico de quedas</h3>
+<p><em><code>05. Cek ONT Uptime dan History</code> ("Ver uptime e histórico da ONT").</em></p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">show gpon onu detail-info gpon-onu_1/2/5:5</span><span class="n">Mostra modelo, SN, distância, tempo online e as últimas 10 quedas com o motivo</span></div></div></div>
+<div class="bloco saida"><div class="barra"><span>Saída</span></div><div class="linhas"><div class="l"><span class="c">  Type:                ZTEG-F660</span><span class="n"></span></div><div class="l"><span class="c">  Serial number:       ZTEGC1192DD7</span><span class="n"></span></div><div class="l"><span class="c">  ONU Distance:        3540m</span><span class="n">distância da ONU até a OLT</span></div><div class="l"><span class="c">  Online Duration:     10h 42m 07s</span><span class="n">tempo online desde a última conexão</span></div><div class="l"><span class="c">------------------------------------------</span><span class="n"></span></div><div class="l"><span class="c">       Authpass Time          OfflineTime             Cause</span><span class="n"></span></div><div class="l"><span class="c">   1   2016-12-31 16:16:25    2017-01-04 03:34:37     DyingGasp</span><span class="n">ONU desligada (falta de energia)</span></div><div class="l"><span class="c">   5   2017-01-08 08:13:39    2017-01-10 10:42:57     LOS</span><span class="n">problema físico (fibra)</span></div><div class="l"><span class="c">  10   2017-03-29 01:30:18    0000-00-00 00:00:00</span><span class="n">conexão atual (ainda online)</span></div></div></div>
+<h3 id="66-ver-os-macs-dos-aparelhos-ligados-na-onu">6.6 Ver os MACs dos aparelhos ligados na ONU</h3>
+<p><em><code>06. Cek Mac Address Perangkat yang terkoneksi ke ONT</code> ("Ver MAC dos aparelhos conectados à ONT").</em></p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">show mac gpon onu gpon-onu_1/2/5:5</span><span class="n">Lista os endereços MAC aprendidos atrás da ONU, com VLAN e vport</span></div></div></div>
+<div class="bloco saida"><div class="barra"><span>Saída</span></div><div class="linhas"><div class="l"><span class="c">Mac address      Vlan   Type      Port                         Vc</span><span class="n"></span></div><div class="l"><span class="c">6c3b.6b51.cc09   1402   Dynamic   gpon-onu_1/2/5:5          vport 1</span><span class="n"></span></div></div></div>
+<h3 id="67-ver-modelo-e-versão-da-onu">6.7 Ver modelo e versão da ONU</h3>
+<p><em><code>07. Cek ONT Version</code> ("Ver versão da ONT").</em></p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">show gpon remote-onu equip gpon-onu_1/2/5:5</span><span class="n">Mostra fabricante, versão de hardware, SN, modelo e capacidades da ONU</span></div></div></div>
+<p>Campos úteis da saída: <code>Vendor ID</code> (fabricante), <code>Version</code> (versão), <code>EquipID</code> / <code>Model</code> (modelo, ex.: F620V5.0).</p>
+<h3 id="68-ver-o-estado-das-portas-lan-da-onu">6.8 Ver o estado das portas LAN da ONU</h3>
+<p><em><code>08. Cek Status Port di ONT</code> ("Ver status das portas da ONT").</em></p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">show gpon remote-onu interface eth gpon-onu_1/2/5:5</span><span class="n">Mostra cada porta Ethernet da ONU: velocidade, se está ativa e se está liberada</span></div></div></div>
+<div class="bloco saida"><div class="barra"><span>Saída</span></div><div class="linhas"><div class="l"><span class="c">Interface:     eth_0/1</span><span class="n"></span></div><div class="l"><span class="c">Speed status:  full-100</span><span class="n">negociou 100 Mbps full-duplex (cabo conectado)</span></div><div class="l"><span class="c">Operate status:enable</span><span class="n">porta ativa; &quot;disable&quot; = sem cabo/sem link</span></div><div class="l"><span class="c">Admin status:  unlock</span><span class="n">deve estar &quot;unlock&quot; (liberada); &quot;lock&quot; = bloqueada</span></div></div></div>
+<h3 id="69-ver-a-configuração-interna-da-onu">6.9 Ver a configuração interna da ONU</h3>
+<p><em><code>11. Cek Konfigurasi PON ONU</code> ("Ver configuração PON da ONU").</em></p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">show onu running config gpon-onu_1/2/11:8</span><span class="n">Mostra a configuração enviada para dentro da ONU (seção pon-onu-mng)</span></div><div class="l"><span class="c">sho onu run con gpon-onu_1/4/1:2</span><span class="n">Forma abreviada</span></div></div></div>
+<div class="bloco saida"><div class="barra"><span>Saída</span></div><div class="linhas"><div class="l"><span class="c">pon-onu-mng gpon-onu_1/2/11:8</span><span class="n"></span></div><div class="l"><span class="c">  service Internet-Customer1 gemport 1 vlan 671</span><span class="n"></span></div><div class="l"><span class="c">  service OAM gemport 2 vlan 1450</span><span class="n"></span></div><div class="l"><span class="c">  service Internet-Customer2 gemport 3 vlan 1490</span><span class="n"></span></div><div class="l"><span class="c">  vlan port eth_0/1 mode tag vlan 671</span><span class="n">porta LAN 1 em bridge na VLAN 671</span></div><div class="l"><span class="c">  vlan port eth_0/3 mode tag vlan 1490</span><span class="n">porta LAN 3 em bridge na VLAN 1490</span></div></div></div>
+<h3 id="610-encontrar-uma-onu-pelo-número-de-série">6.10 Encontrar uma ONU pelo número de série</h3>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">sho gpon onu by sn ABCDEFGHIJ</span><span class="n">Procura em toda a OLT a posição da ONU com esse SN</span></div></div></div>
+<p><strong>Saída:</strong> <code>gpon-onu_1/4/1:2</code></p>
+<h3 id="611-ver-o-ip-de-gerência-da-onu-modo-roteador">6.11 Ver o IP de gerência da ONU (modo roteador)</h3>
+<p>O exemplo usa o <code>ip-host 1</code>. Cada ONU pode ter até 4 IP-HOSTs de gerência.</p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">sho gpon remote-onu ip-host gpon-onu_1/4/1:2</span><span class="n">Mostra IP, máscara, gateway, DNS e MAC obtidos pela ONU via DHCP</span></div></div></div>
+<p>Campos <code>CurIP</code>, <code>CurMask</code>, <code>CurGateway</code> = valores atuais recebidos por DHCP.</p>
+<h3 id="612-exemplo-completo-de-configuração-3-serviços-em-bridge">6.12 Exemplo completo de configuração (3 serviços em bridge)</h3>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">sho run int gpon-onu_1/4/1:2</span><span class="n">Lado da OLT</span></div></div></div>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">interface gpon-onu_1/4/1:2</span><span class="n"></span></div><div class="l"><span class="c">description IRONMAN</span><span class="n"></span></div><div class="l"><span class="c">tcont 1 profile share</span><span class="n">Um único T-CONT compartilhado pelos 3 serviços</span></div><div class="l"><span class="c">gemport 1 name ngenet unicast tcont 1 dir both</span><span class="n">3 GEM ports (internet, vídeo, telefone), todas limitadas a 300m na descida</span></div><div class="l"><span class="c">gemport 1 traffic-limit downstream 300m</span><span class="n"></span></div><div class="l"><span class="c">gemport 2 name nontonfelm unicast tcont 1 dir both</span><span class="n"></span></div><div class="l"><span class="c">gemport 2 traffic-limit downstream 300m</span><span class="n"></span></div><div class="l"><span class="c">gemport 3 name tilpun unicast tcont 1 dir both</span><span class="n"></span></div><div class="l"><span class="c">gemport 3 traffic-limit downstream 300m</span><span class="n"></span></div><div class="l"><span class="c">switchport mode hybrid vport 1</span><span class="n">Cada vport leva uma VLAN: 212, 121 e 122</span></div><div class="l"><span class="c">switchport vlan 212  tag vport 1</span><span class="n"></span></div><div class="l"><span class="c">switchport mode hybrid vport 2</span><span class="n"></span></div><div class="l"><span class="c">switchport vlan 121  tag vport 2</span><span class="n"></span></div><div class="l"><span class="c">switchport mode hybrid vport 3</span><span class="n"></span></div><div class="l"><span class="c">switchport vlan 122  tag vport 3</span><span class="n"></span></div></div></div>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">sho onu run con gpon-onu_1/4/1:2</span><span class="n">Lado da ONU</span></div></div></div>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">pon-onu-mng gpon-onu_1/4/1:2</span><span class="n"></span></div><div class="l"><span class="c">flow 2 switch switch_0/1</span><span class="n">Flows 2 e 3 ligados ao switch interno da ONU</span></div><div class="l"><span class="c">flow 3 switch switch_0/1</span><span class="n"></span></div><div class="l"><span class="c">flow mode 1 tag-filter vid-filter untag-filter discard</span><span class="n">Cada flow só aceita tráfego com a VLAN certa; descarta sem tag</span></div><div class="l"><span class="c">flow mode 2 tag-filter vid-filter untag-filter discard</span><span class="n"></span></div><div class="l"><span class="c">flow mode 3 tag-filter vid-filter untag-filter discard</span><span class="n"></span></div><div class="l"><span class="c">flow 1 priority 0 vid 212</span><span class="n">VLAN de cada flow</span></div><div class="l"><span class="c">flow 2 priority 0 vid 121</span><span class="n"></span></div><div class="l"><span class="c">flow 3 priority 0 vid 122</span><span class="n"></span></div><div class="l"><span class="c">gemport 1 flow 1</span><span class="n">Liga cada GEM port ao seu flow</span></div><div class="l"><span class="c">gemport 2 flow 2</span><span class="n"></span></div><div class="l"><span class="c">gemport 3 flow 3</span><span class="n"></span></div><div class="l"><span class="c">switchport-bind switch_0/1 iphost 1</span><span class="n">Liga o switch interno ao ip-host 1 (gerência/roteamento)</span></div><div class="l"><span class="c">ip-host 1 dhcp-enable true ping-response true traceroute-response true</span><span class="n">ip-host 1 pega IP por DHCP e responde a ping/traceroute</span></div><div class="l"><span class="c">vlan-filter-mode iphost 1 tag-filter vid-filter untag-filter discard</span><span class="n">ip-host 1 só aceita a VLAN 212</span></div><div class="l"><span class="c">vlan-filter iphost 1 priority 0 vid 212</span><span class="n"></span></div><div class="l"><span class="c">vlan port eth_0/2 mode tag vlan 121</span><span class="n">LAN 2 na VLAN 121 e LAN 3 na VLAN 122</span></div><div class="l"><span class="c">vlan port eth_0/3 mode tag vlan 122</span><span class="n"></span></div><div class="l"><span class="c">dhcp-ip ethuni eth_0/2 from-internet</span><span class="n">LAN 2 e 3 em modo bridge: IP vem da rede, não da ONU</span></div><div class="l"><span class="c">dhcp-ip ethuni eth_0/3 from-internet</span><span class="n"></span></div></div></div>
+<hr />
+<h2 id="7-ações-na-onuont-reboot-reset-portas-dhcp">7. Ações na ONU/ONT (reboot, reset, portas, DHCP)</h2>
+<p>Todas começam igual: entrar no modo de configuração e depois no gerenciamento da ONU.</p>
+<h3 id="71-reiniciar-a-onu">7.1 Reiniciar a ONU</h3>
+<p><em><code>09. Restart ONT</code>.</em></p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">config t</span><span class="n"></span></div><div class="l"><span class="c">pon-onu</span><span class="n">Entra no modo PON-ONU</span></div><div class="l"><span class="c">pon-onu-mng gpon-onu_1/2/5:5</span><span class="n">Seleciona a ONU</span></div><div class="l"><span class="c">reboot</span><span class="n">Reinicia a ONU (o cliente fica offline por alguns minutos)</span></div></div></div>
+<h3 id="72-restaurar-a-onu-para-o-padrão-de-fábrica">7.2 Restaurar a ONU para o padrão de fábrica</h3>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">config t</span><span class="n"></span></div><div class="l"><span class="c">pon-onu</span><span class="n"></span></div><div class="l"><span class="c">pon-onu-mng gpon-onu_1/4/1:2</span><span class="n"></span></div><div class="l"><span class="c">restore factory</span><span class="n">Apaga as configurações internas da ONU (a OLT reenvia o que estiver em pon-onu-mng)</span></div></div></div>
+<h3 id="73-bloquear-desligar-uma-porta-lan-da-onu">7.3 Bloquear (desligar) uma porta LAN da ONU</h3>
+<p><em><code>10. Shutdown Port 1 di ONT</code> ("Desligar a porta 1 da ONT").</em></p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">config t</span><span class="n"></span></div><div class="l"><span class="c">pon-onu</span><span class="n"></span></div><div class="l"><span class="c">pon-onu-mng gpon-onu_1/2/5:5</span><span class="n"></span></div><div class="l"><span class="c">interface eth eth_0/1 state lock</span><span class="n">Bloqueia a porta LAN 1</span></div></div></div>
+<p>Para a porta 3: <code>interface eth eth_0/3 state lock</code>.</p>
+<h3 id="74-desbloquear-uma-porta-lan-da-onu">7.4 Desbloquear uma porta LAN da ONU</h3>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">config t</span><span class="n"></span></div><div class="l"><span class="c">pon-onu</span><span class="n"></span></div><div class="l"><span class="c">pon-onu-mng gpon-onu_1/4/1:2</span><span class="n"></span></div><div class="l"><span class="c">interface eth eth_0/3 state unlock</span><span class="n">Libera a porta LAN 3</span></div></div></div>
+<h3 id="75-renovar-o-ip-da-onu-releaserenew-dhcp">7.5 Renovar o IP da ONU (release/renew DHCP)</h3>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">config t</span><span class="n"></span></div><div class="l"><span class="c">pon-onu</span><span class="n"></span></div><div class="l"><span class="c">pon-onu-mng gpon-onu_1/4/1:2</span><span class="n"></span></div><div class="l"><span class="c">ip-host 1 dhcp-enable false ping-response false traceroute-response false</span><span class="n">Desliga o DHCP do ip-host 1 (libera o IP)</span></div><div class="l"><span class="c">ip-host 1 dhcp-enable true ping-response true traceroute-response true</span><span class="n">Liga de novo (pede um IP novo)</span></div></div></div>
+<hr />
+<h2 id="8-diagnóstico-da-olt">8. Diagnóstico da OLT</h2>
+<h3 id="81-uptime-e-versão-da-olt">8.1 Uptime e versão da OLT</h3>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">show system-group</span><span class="n">Mostra a versão do sistema e há quanto tempo a OLT está ligada</span></div></div></div>
+<h3 id="82-placas-instaladas">8.2 Placas instaladas</h3>
+<ul>
+<li><strong>GTGO / GTGOE</strong> = placa GPON de 8 portas (O = <em>octal</em>).</li>
+<li><strong>GTGH / GTGHG</strong> = placa GPON de 16 portas (H = <em>hexa</em>).</li>
+<li><strong>SCXN</strong> = placa de controle (uma <code>INSERVICE</code> ativa e outra <code>STANDBY</code> reserva).</li>
+<li><strong>HUTQ</strong> = placa de uplink (4 portas).</li>
+<li><strong>PRWG</strong> = placa de alimentação.</li>
+</ul>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">sho card</span><span class="n">Lista todas as placas: tipo configurado, tipo real, nº de portas, versões e status</span></div><div class="l"><span class="c">show card slotno 12</span><span class="n">Detalhes de uma placa específica (CPU, memória, versão, uptime da placa)</span></div></div></div>
+<p>O status deve ser <code>INSERVICE</code> (em serviço).</p>
+<h3 id="83-cpu-e-memória">8.3 CPU e memória</h3>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">show processor</span><span class="n">Uso de CPU (5 s, 1 min, 5 min) e memória de cada placa</span></div></div></div>
+<h3 id="84-temperatura">8.4 Temperatura</h3>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">show temperature</span><span class="n">Temperatura (°C) de cada slot</span></div></div></div>
+<h3 id="85-sinal-óptico-do-uplink-da-olt">8.5 Sinal óptico do uplink da OLT</h3>
+<p>Confira também se não há erros de CRC contando na interface de uplink.</p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">sho int optical-module-info xgei_1/21/1</span><span class="n">Mostra o módulo óptico (SFP/XFP) do uplink 10G: fabricante, tipo, RxPower/TxPower e limites de alarme</span></div></div></div>
+<p>Compare <code>RxPower</code> com <code>RxPower-Upper</code> / <code>RxPower-Lower</code>: o valor precisa estar entre os dois.</p>
+<h3 id="86-reiniciar-uma-placa">8.6 Reiniciar uma placa</h3>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">reset-card slotno 12</span><span class="n">Reinicia a placa do slot 12 (todas as ONUs dessa placa caem até ela voltar)</span></div></div></div>
+<h3 id="87-trocar-a-placa-de-controle-ativa-swap">8.7 Trocar a placa de controle ativa (swap)</h3>
+<p>Use como primeira tentativa quando a OLT apresentar comportamento anormal. Às vezes resolve, às vezes não.</p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">swap</span><span class="n">Alterna a placa de controle ativa para a reserva (SCXN standby assume)</span></div></div></div>
+<h3 id="88-vlans">8.8 VLANs</h3>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">sho vlan sum</span><span class="n">Resumo: quantas VLANs existem e quais são</span></div><div class="l"><span class="c">sho vlan 111</span><span class="n">Detalhes de uma VLAN: nome e portas com/sem tag</span></div></div></div>
+<blockquote>
+<p>Dica do autor: para explorar outros comandos, digite <code>?</code> na CLI da OLT para ver as opções disponíveis.</p>
+</blockquote>
+<hr />
+<h2 id="9-trocar-o-sn-de-uma-onu">9. Trocar o SN de uma ONU</h2>
+<p><em>Original: <code>Change GPON ONU SN</code>. Útil quando o cliente troca de modem e você quer manter a mesma posição e configuração.</em></p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">interface gpon-onu_0/10/4:1</span><span class="n">Entra na ONU que vai receber o novo modem</span></div><div class="l"><span class="c">registration-method sn ZTEGXxXxX</span><span class="n">Troca o número de série autorizado nessa posição</span></div></div></div>
+<hr />
+<h2 id="10-liberar-acesso-web-da-onu-pela-wan">10. Liberar acesso web da ONU pela WAN</h2>
+<p><em>Original: <code>Enable Web WAN remote</code>.</em></p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">conf t</span><span class="n"></span></div><div class="l"><span class="c">pon-onu-mng gpon-onu_&quot;INTERFACE_ALVO&quot;</span><span class="n">Substitua pelo nome da ONU, ex.: gpon-onu_1/1/1:1</span></div><div class="l gap"></div><div class="l"><span class="c">security-mng 2 ingress-type wan mode permit state enable protocol web</span><span class="n">Liga: permite acessar a página web da ONU pela WAN (regra 2)</span></div><div class="l"><span class="c">security-mng 2 ingress-type wan mode permit state disable protocol web</span><span class="n">Desliga: bloqueia de novo o acesso web pela WAN</span></div></div></div>
+<blockquote>
+<p><strong>Atenção:</strong> deixar a página da ONU aberta para a WAN expõe o equipamento. Prefira restringir por IP
+de origem (veja <code>start-src-ip</code> / <code>end-src-ip</code> na seção 12).</p>
+</blockquote>
+<hr />
+<h2 id="11-modelo-de-configuração-pppoe-pon-onu-mng">11. Modelo de configuração PPPoE (pon-onu-mng)</h2>
+<p><em>Original: <code>Config PON-ONU Global PPPoE</code>.</em></p>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">pon-onu-mng gpon-onu_INTERFACE_ONU</span><span class="n">Configuração da ONU</span></div><div class="l"><span class="c">  service HSI type internet gemport 1 cos 0 vlan 1200</span><span class="n">Serviço de internet na GEM port 1, VLAN 1200</span></div><div class="l"><span class="c">  wan-ip 1 mode pppoe username USUARIO_PPPOE password SENHA_PPPOE vlan-profile PPPoE host 1</span><span class="n">WAN 1 em PPPoE: a própria ONU faz a discagem com usuário e senha do cliente</span></div><div class="l"><span class="c">  wan-ip 1 ping-response enable traceroute-response enable</span><span class="n">Responde a ping e traceroute na WAN</span></div><div class="l"><span class="c">  wan 1 ethuni 1,2,3 ssid 1 service internet host 1</span><span class="n">Entrega a internet para as LANs 1, 2, 3 e o SSID 1</span></div><div class="l"><span class="c">exit</span><span class="n"></span></div></div></div>
+<hr />
+<h2 id="12-modelo-de-perfil-gpon">12. Modelo de perfil GPON</h2>
+<p><em>Original: <code>GPON PROFILE</code>.</em></p>
+<p><strong>Tradução dos comentários originais:</strong></p>
+<ul>
+<li>Registro de ONU com relação de banda subida/descida 1:1.</li>
+<li>Perfil de T-CONT para todos (misto).</li>
+<li>Perfil de banda 10:X Mbps.</li>
+<li>Atualizado em 09/06/2021.</li>
+</ul>
+<h3 id="121-lado-da-olt">12.1 Lado da OLT</h3>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">interface gpon-onu_INTERFACE_GPON_ONU</span><span class="n"></span></div><div class="l"><span class="c">  name JDN_[IDCLIENTE]_[NOMECLIENTE]</span><span class="n">Padrão de nome: &lt;código&gt;_&lt;ID do cliente&gt;_&lt;nome do cliente&gt;</span></div><div class="l"><span class="c">  description zone_..._descr_..._[TELEFONE]_extid_[GPONSN]_authd_20210605</span><span class="n">Descrição com zona, endereço, telefone, SN e data de autorização</span></div><div class="l"><span class="c">  tcont 1 profile SMARTOLT-10M-UP</span><span class="n">T-CONT com perfil de subida de 10 Mbps</span></div><div class="l"><span class="c">  gemport 1 unicast tcont 1 dir both</span><span class="n">GEM port 1 no T-CONT 1</span></div><div class="l"><span class="c">  gemport 1 traffic-limit downstream SMARTOLT-10M-DOWN</span><span class="n">Limite de descida de 10 Mbps</span></div><div class="l"><span class="c">  switchport mode hybrid vport 1</span><span class="n">vport 1 com tag na VLAN 1200</span></div><div class="l"><span class="c">  switchport vlan 1200  tag vport 1</span><span class="n"></span></div><div class="l sec"><span class="c"></span><span class="n"></span></div></div></div>
+<h3 id="122-lado-da-onu-onu-roteando-com-pppoe">12.2 Lado da ONU (ONU roteando com PPPoE)</h3>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">pon-onu-mng gpon-onu_INTERFACE_ONU</span><span class="n"></span></div><div class="l"><span class="c">  flow mode 1 tag-filter vid-filter untag-filter discard</span><span class="n">Flow 1: só aceita a VLAN 1200, descarta tráfego sem tag</span></div><div class="l"><span class="c">  flow 1 priority 0 vid 1200</span><span class="n"></span></div><div class="l"><span class="c">  gemport 1 flow 1</span><span class="n">Liga a GEM port 1 ao flow 1</span></div><div class="l"><span class="c">  switchport-bind switch_0/1 iphost 1</span><span class="n">Liga o switch interno ao ip-host 1 e à VEIP 1 (interface virtual da parte roteador)</span></div><div class="l"><span class="c">  switchport-bind switch_0/1 veip 1</span><span class="n"></span></div><div class="l"><span class="c">  pppoe 1 nat enable user [USUARIOPPPOE] password [SENHAPPPOE]</span><span class="n">PPPoE com NAT na própria ONU (modo roteador)</span></div><div class="l"><span class="c">  vlan-filter-mode iphost 1 tag-filter vid-filter untag-filter discard</span><span class="n">ip-host 1 só aceita a VLAN 1200</span></div><div class="l"><span class="c">  vlan-filter iphost 1 priority 0 vid 1200</span><span class="n"></span></div><div class="l"><span class="c">  dhcp-ip ethuni eth_0/1 from-onu</span><span class="n">LANs 1 a 4 recebem IP do DHCP da própria ONU</span></div><div class="l"><span class="c">  dhcp-ip ethuni eth_0/2 from-onu</span><span class="n"></span></div><div class="l"><span class="c">  dhcp-ip ethuni eth_0/3 from-onu</span><span class="n"></span></div><div class="l"><span class="c">  dhcp-ip ethuni eth_0/4 from-onu</span><span class="n"></span></div><div class="l"><span class="c">  security-mng 1 state enable mode permit protocol web https</span><span class="n">Regra 1: libera web/https vindo da faixa de gerência 10.115.0.1 a 10.115.0.255</span></div><div class="l"><span class="c">  security-mng 1 start-src-ip 10.115.0.1 end-src-ip 10.115.0.255</span><span class="n"></span></div><div class="l"><span class="c">  security-mng 998 state enable mode permit ingress-type lan protocol web https</span><span class="n">Regra 998: libera web/https vindo da LAN (cliente acessa a página do modem)</span></div><div class="l"><span class="c">  security-mng 999 state enable ingress-type lan protocol ftp telnet ssh snmp tr069</span><span class="n">Regra 999: trata FTP, Telnet, SSH, SNMP e TR-069 vindos da LAN (sem &quot;mode permit&quot;, a intenção é restringir esses protocolos pela LAN)</span></div><div class="l sec"><span class="c"></span><span class="n"></span></div></div></div>
+<hr />
+<h2 id="13-cadastro-de-tipos-de-onu-onu-type">13. Cadastro de tipos de ONU (onu-type)</h2>
+<p><em>Original: <code>PON Config ONU-TYPE</code>.</em> Executar dentro de <code>conf t</code> -&gt; <code>pon</code>.</p>
+<p>O cadastro tem duas partes:</p>
+<ol>
+<li><code>onu-type &lt;MODELO&gt; gpon ...</code>: define o modelo e seus limites.</li>
+<li><code>onu-type-if &lt;MODELO&gt; &lt;interface&gt;</code>: declara cada porta física do modelo.</li>
+</ol>
+<h3 id="131-o-que-cada-parâmetro-faz">13.1 O que cada parâmetro faz</h3>
+<div class="tabela"><table>
+<thead>
+<tr>
+<th>Parâmetro</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>description 4ETH,2POTS,WIFI</code></td>
+<td>Descrição livre do modelo (aqui: 4 portas Ethernet, 2 de telefone, Wi-Fi).</td>
+</tr>
+<tr>
+<td><code>max-tcont N</code></td>
+<td>Máximo de T-CONTs que a ONU suporta.</td>
+</tr>
+<tr>
+<td><code>max-gemport N</code></td>
+<td>Máximo de GEM ports.</td>
+</tr>
+<tr>
+<td><code>max-switch-perslot N</code></td>
+<td>Máximo de switches internos por slot.</td>
+</tr>
+<tr>
+<td><code>max-flow-perswitch N</code></td>
+<td>Máximo de flows por switch.</td>
+</tr>
+<tr>
+<td><code>max-iphost N</code></td>
+<td>Máximo de ip-hosts (WANs/IPs de gerência).</td>
+</tr>
+<tr>
+<td><code>service-mgmt-via-non-omci wifi enable</code></td>
+<td>Permite configurar o Wi-Fi por fora do OMCI.</td>
+</tr>
+<tr>
+<td><code>eth_0/N</code></td>
+<td>Porta Ethernet N.</td>
+</tr>
+<tr>
+<td><code>pots_0/N</code></td>
+<td>Porta de telefone N.</td>
+</tr>
+<tr>
+<td><code>wifi_0/N</code></td>
+<td>SSID N.</td>
+</tr>
+<tr>
+<td><code>rf_0/1</code></td>
+<td>Saída de TV a cabo (CATV).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="132-exemplo-comentado-um-modelo">13.2 Exemplo comentado (um modelo)</h3>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">pon</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F609 gpon description 4ETH,2POTS,WIFI</span><span class="n">Cadastra o modelo &quot;ZTE-F609&quot;</span></div><div class="l"><span class="c">  onu-type ZTE-F609 gpon max-tcont 7</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F609 gpon max-gemport 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F609 gpon max-switch-perslot 8</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F609 gpon max-flow-perswitch 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F609 gpon max-iphost 5</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F609 gpon service-mgmt-via-non-omci wifi enable</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 eth_0/1</span><span class="n">Portas do modelo</span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 eth_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 eth_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 eth_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 pots_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 pots_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 wifi_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 wifi_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 wifi_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 wifi_0/4</span><span class="n"></span></div><div class="l"><span class="c">exit</span><span class="n"></span></div></div></div>
+<blockquote>
+<p>Os modelos <code>OPEN_FIBERHOME</code>, <code>OPEN_HUAWEI</code>, <code>OPEN_NOKIA</code> e <code>OPEN_ZTE</code> são cadastros genéricos
+para ONUs de outros fabricantes (interoperabilidade).</p>
+</blockquote>
+<h3 id="133-resumo-dos-modelos-cadastrados">13.3 Resumo dos modelos cadastrados</h3>
+<div class="tabela"><table>
+<thead>
+<tr>
+<th>Modelo</th>
+<th>Descrição</th>
+<th>max-tcont</th>
+<th>max-gemport</th>
+<th>switch/slot</th>
+<th>flow/switch</th>
+<th>max-iphost</th>
+<th>Interfaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HUAWEI-HG8245A</td>
+<td>4ETH,2POTS,WIFI</td>
+<td>40</td>
+<td>-</td>
+<td>32</td>
+<td>200</td>
+<td>5</td>
+<td>eth 1-4, pots 1-2, wifi 1-4</td>
+</tr>
+<tr>
+<td>HUAWEI-HG8245H</td>
+<td>4ETH,2POTS,WIFI</td>
+<td>40</td>
+<td>-</td>
+<td>32</td>
+<td>200</td>
+<td>5</td>
+<td>eth 1-4, pots 1-2, wifi 1-4</td>
+</tr>
+<tr>
+<td>HUAWEI-HG8245U</td>
+<td>4ETH,2POTS,WIFI</td>
+<td>40</td>
+<td>-</td>
+<td>32</td>
+<td>200</td>
+<td>5</td>
+<td>eth 1-4, pots 1-2, wifi 1-4</td>
+</tr>
+<tr>
+<td>OPEN_FIBERHOME</td>
+<td>-</td>
+<td>40</td>
+<td>-</td>
+<td>32</td>
+<td>200</td>
+<td>5</td>
+<td>-</td>
+</tr>
+<tr>
+<td>OPEN_HUAWEI</td>
+<td>-</td>
+<td>40</td>
+<td>-</td>
+<td>32</td>
+<td>200</td>
+<td>5</td>
+<td>-</td>
+</tr>
+<tr>
+<td>OPEN_NOKIA</td>
+<td>-</td>
+<td>40</td>
+<td>-</td>
+<td>32</td>
+<td>200</td>
+<td>5</td>
+<td>-</td>
+</tr>
+<tr>
+<td>OPEN_ZTE</td>
+<td>-</td>
+<td>40</td>
+<td>-</td>
+<td>32</td>
+<td>200</td>
+<td>5</td>
+<td>eth 1-4, pots 1-2</td>
+</tr>
+<tr>
+<td>ZTE-F609</td>
+<td>4ETH,2POTS,WIFI (Wi-Fi fora do OMCI)</td>
+<td>7</td>
+<td>32</td>
+<td>8</td>
+<td>32</td>
+<td>5</td>
+<td>eth 1-4, pots 1-2, wifi 1-4</td>
+</tr>
+<tr>
+<td>ZTE-F660</td>
+<td>4ETH,2POTS,WIFI (Wi-Fi fora do OMCI)</td>
+<td>7</td>
+<td>32</td>
+<td>8</td>
+<td>32</td>
+<td>5</td>
+<td>eth 1-4, pots 1-2, wifi 1-4</td>
+</tr>
+<tr>
+<td>ZTEG-9806H</td>
+<td>1ETH</td>
+<td>40</td>
+<td>-</td>
+<td>32</td>
+<td>200</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>ZTEG-F600</td>
+<td>4ETH</td>
+<td>40</td>
+<td>-</td>
+<td>32</td>
+<td>200</td>
+<td>-</td>
+<td>eth 1-4</td>
+</tr>
+<tr>
+<td>ZTEG-F609</td>
+<td>4eth,2pots,4wifi</td>
+<td>40</td>
+<td>-</td>
+<td>32</td>
+<td>200</td>
+<td>5</td>
+<td>eth 1-4, pots 1-2, wifi 1-4</td>
+</tr>
+<tr>
+<td>ZTEG-F620</td>
+<td>4ETH,2POTS</td>
+<td>40</td>
+<td>-</td>
+<td>32</td>
+<td>200</td>
+<td>-</td>
+<td>eth 1-4, pots 1-2</td>
+</tr>
+<tr>
+<td>ZTEG-F625</td>
+<td>4ETH,2POTS,1CATV</td>
+<td>40</td>
+<td>-</td>
+<td>32</td>
+<td>200</td>
+<td>-</td>
+<td>eth 1-4, pots 1-2, rf 1</td>
+</tr>
+<tr>
+<td>ZTEG-F627</td>
+<td>4ETH,2POTS</td>
+<td>40</td>
+<td>-</td>
+<td>32</td>
+<td>200</td>
+<td>-</td>
+<td>eth 1-4, pots 1-2</td>
+</tr>
+<tr>
+<td>ZTEG-F660</td>
+<td>4ETH,2POTS,4WIFI</td>
+<td>40</td>
+<td>-</td>
+<td>32</td>
+<td>200</td>
+<td>5</td>
+<td>eth 1-4, pots 1-2, wifi 1-4</td>
+</tr>
+<tr>
+<td>ZTEG-F670</td>
+<td>4ETH,2POTS,WIFI</td>
+<td>-</td>
+<td>-</td>
+<td>32</td>
+<td>200</td>
+<td>5</td>
+<td>eth 1-4, pots 1-2, wifi 1-8</td>
+</tr>
+<tr>
+<td>ZTEG-F820</td>
+<td>24ETH,32POTS</td>
+<td>40</td>
+<td>-</td>
+<td>32</td>
+<td>200</td>
+<td>3</td>
+<td>eth 1-4 (no original só 4 listadas)</td>
+</tr>
+<tr>
+<td>ZTEG-MSAG</td>
+<td>1ETH</td>
+<td>40</td>
+<td>-</td>
+<td>32</td>
+<td>200</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>ZXA10-F660</td>
+<td>4ETH,2POTS,WIFI (Wi-Fi fora do OMCI)</td>
+<td>7</td>
+<td>32</td>
+<td>8</td>
+<td>32</td>
+<td>5</td>
+<td>(não listadas no original)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="134-lista-completa-de-comandos-como-no-original">13.4 Lista completa de comandos (como no original)</h3>
+<div class="bloco" data-bloco><div class="barra"><span>OLT ZTE</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">pon</span><span class="n"></span></div><div class="l"><span class="c">  onu-type HUAWEI-HG8245A gpon description 4ETH,2POTS,WIFI</span><span class="n"></span></div><div class="l"><span class="c">  onu-type HUAWEI-HG8245A gpon max-tcont 40</span><span class="n"></span></div><div class="l"><span class="c">  onu-type HUAWEI-HG8245A gpon max-switch-perslot 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type HUAWEI-HG8245A gpon max-flow-perswitch 200</span><span class="n"></span></div><div class="l"><span class="c">  onu-type HUAWEI-HG8245A gpon max-iphost 5</span><span class="n"></span></div><div class="l"><span class="c">  onu-type HUAWEI-HG8245H gpon description 4ETH,2POTS,WIFI</span><span class="n"></span></div><div class="l"><span class="c">  onu-type HUAWEI-HG8245H gpon max-tcont 40</span><span class="n"></span></div><div class="l"><span class="c">  onu-type HUAWEI-HG8245H gpon max-switch-perslot 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type HUAWEI-HG8245H gpon max-flow-perswitch 200</span><span class="n"></span></div><div class="l"><span class="c">  onu-type HUAWEI-HG8245H gpon max-iphost 5</span><span class="n"></span></div><div class="l"><span class="c">  onu-type HUAWEI-HG8245U gpon description 4ETH,2POTS,WIFI</span><span class="n"></span></div><div class="l"><span class="c">  onu-type HUAWEI-HG8245U gpon max-tcont 40</span><span class="n"></span></div><div class="l"><span class="c">  onu-type HUAWEI-HG8245U gpon max-switch-perslot 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type HUAWEI-HG8245U gpon max-flow-perswitch 200</span><span class="n"></span></div><div class="l"><span class="c">  onu-type HUAWEI-HG8245U gpon max-iphost 5</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_FIBERHOME gpon</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_FIBERHOME gpon max-tcont 40</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_FIBERHOME gpon max-switch-perslot 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_FIBERHOME gpon max-flow-perswitch 200</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_FIBERHOME gpon max-iphost 5</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_HUAWEI gpon</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_HUAWEI gpon max-tcont 40</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_HUAWEI gpon max-switch-perslot 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_HUAWEI gpon max-flow-perswitch 200</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_HUAWEI gpon max-iphost 5</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_NOKIA gpon</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_NOKIA gpon max-tcont 40</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_NOKIA gpon max-switch-perslot 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_NOKIA gpon max-flow-perswitch 200</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_NOKIA gpon max-iphost 5</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_ZTE gpon</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_ZTE gpon max-tcont 40</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_ZTE gpon max-switch-perslot 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_ZTE gpon max-flow-perswitch 200</span><span class="n"></span></div><div class="l"><span class="c">  onu-type OPEN_ZTE gpon max-iphost 5</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F609 gpon description 4ETH,2POTS,WIFI</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F609 gpon max-tcont 7</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F609 gpon max-gemport 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F609 gpon max-switch-perslot 8</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F609 gpon max-flow-perswitch 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F609 gpon max-iphost 5</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F609 gpon service-mgmt-via-non-omci wifi enable</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F660 gpon description 4ETH,2POTS,WIFI</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F660 gpon max-tcont 7</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F660 gpon max-gemport 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F660 gpon max-switch-perslot 8</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F660 gpon max-flow-perswitch 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F660 gpon max-iphost 5</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTE-F660 gpon service-mgmt-via-non-omci wifi enable</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-9806H gpon description 1ETH</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-9806H gpon max-tcont 40</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-9806H gpon max-switch-perslot 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-9806H gpon max-flow-perswitch 200</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F600 gpon description 4ETH</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F600 gpon max-tcont 40</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F600 gpon max-switch-perslot 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F600 gpon max-flow-perswitch 200</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F609 gpon description 4eth,2pots,4wifi</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F609 gpon max-tcont 40</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F609 gpon max-switch-perslot 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F609 gpon max-flow-perswitch 200</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F609 gpon max-iphost 5</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F620 gpon description 4ETH,2POTS</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F620 gpon max-tcont 40</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F620 gpon max-switch-perslot 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F620 gpon max-flow-perswitch 200</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F625 gpon description 4ETH,2POTS,1CATV</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F625 gpon max-tcont 40</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F625 gpon max-switch-perslot 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F625 gpon max-flow-perswitch 200</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F627 gpon description 4ETH,2POTS</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F627 gpon max-tcont 40</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F627 gpon max-switch-perslot 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F627 gpon max-flow-perswitch 200</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F660 gpon description 4ETH,2POTS,4WIFI</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F660 gpon max-tcont 40</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F660 gpon max-switch-perslot 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F660 gpon max-flow-perswitch 200</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F660 gpon max-iphost 5</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F670 gpon description 4ETH,2POTS,WIFI</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F670 gpon max-switch-perslot 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F670 gpon max-flow-perswitch 200</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F670 gpon max-iphost 5</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F820 gpon description 24ETH,32POTS</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F820 gpon max-tcont 40</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F820 gpon max-switch-perslot 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F820 gpon max-flow-perswitch 200</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-F820 gpon max-iphost 3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-MSAG gpon description 1ETH</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-MSAG gpon max-tcont 40</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-MSAG gpon max-switch-perslot 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZTEG-MSAG gpon max-flow-perswitch 200</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZXA10-F660 gpon description 4ETH,2POTS,WIFI</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZXA10-F660 gpon max-tcont 7</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZXA10-F660 gpon max-gemport 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZXA10-F660 gpon max-switch-perslot 8</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZXA10-F660 gpon max-flow-perswitch 32</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZXA10-F660 gpon max-iphost 5</span><span class="n"></span></div><div class="l"><span class="c">  onu-type ZXA10-F660 gpon service-mgmt-via-non-omci wifi enable</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245A eth_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245A eth_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245A eth_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245A eth_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245A pots_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245A pots_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245A wifi_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245A wifi_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245A wifi_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245A wifi_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245H eth_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245H eth_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245H eth_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245H eth_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245H pots_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245H pots_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245H wifi_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245H wifi_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245H wifi_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245H wifi_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245U eth_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245U eth_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245U eth_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245U eth_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245U pots_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245U pots_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245U wifi_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245U wifi_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245U wifi_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if HUAWEI-HG8245U wifi_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if OPEN_ZTE eth_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if OPEN_ZTE eth_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if OPEN_ZTE eth_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if OPEN_ZTE eth_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if OPEN_ZTE pots_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if OPEN_ZTE pots_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 eth_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 eth_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 eth_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 eth_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 pots_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 pots_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 wifi_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 wifi_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 wifi_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F609 wifi_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F660 eth_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F660 eth_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F660 eth_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F660 eth_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F660 pots_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F660 pots_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F660 wifi_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F660 wifi_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F660 wifi_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTE-F660 wifi_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F600 eth_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F600 eth_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F600 eth_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F600 eth_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F609 eth_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F609 eth_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F609 eth_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F609 eth_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F609 pots_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F609 pots_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F609 wifi_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F609 wifi_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F609 wifi_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F609 wifi_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F620 eth_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F620 eth_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F620 eth_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F620 eth_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F620 pots_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F620 pots_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F625 eth_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F625 eth_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F625 eth_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F625 eth_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F625 pots_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F625 pots_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F625 rf_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F627 eth_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F627 eth_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F627 eth_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F627 eth_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F627 pots_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F627 pots_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F660 eth_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F660 eth_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F660 eth_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F660 eth_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F660 pots_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F660 pots_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F660 wifi_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F660 wifi_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F660 wifi_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F660 wifi_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F670 eth_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F670 eth_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F670 eth_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F670 eth_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F670 pots_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F670 pots_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F670 wifi_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F670 wifi_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F670 wifi_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F670 wifi_0/4</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F670 wifi_0/5</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F670 wifi_0/6</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F670 wifi_0/7</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F670 wifi_0/8</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F820 eth_0/1</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F820 eth_0/2</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F820 eth_0/3</span><span class="n"></span></div><div class="l"><span class="c">  onu-type-if ZTEG-F820 eth_0/4</span><span class="n"></span></div><div class="l"><span class="c">exit</span><span class="n"></span></div></div></div>
+<hr />
+<h2 id="14-mikrotik-load-balance-pcc--failover">14. MikroTik: Load Balance (PCC) + Failover</h2>
+<p><em>Original: <code>Mikrotik LoadBalance FailOver</code>.</em></p>
+<p><strong>Cenário:</strong> MikroTik com pelo menos 3 interfaces:</p>
+<div class="tabela"><table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Ligada a</th>
+<th>IP</th>
+<th>Gateway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ether1-wan1</code></td>
+<td>Provedor A</td>
+<td>192.168.102.2/24</td>
+<td>192.168.102.1</td>
+</tr>
+<tr>
+<td><code>ether2-wan2</code></td>
+<td>Provedor B</td>
+<td>192.168.230.2/24</td>
+<td>192.168.230.1</td>
+</tr>
+<tr>
+<td><code>ether3-lan</code></td>
+<td>Rede local</td>
+<td>172.16.2.1/24</td>
+<td>-</td>
+</tr>
+</tbody>
+</table></div>
+<div class="bloco" data-bloco><div class="barra"><span>MikroTik</span><button type="button">Copiar comandos</button></div><div class="linhas"><div class="l"><span class="c">/ip address</span><span class="n">1) Define os IPs de todas as interfaces</span></div><div class="l"><span class="c">add address=192.168.102.2/24 interface=ether1-wan1 comment=&quot;WAN ISP A&quot;</span><span class="n"></span></div><div class="l"><span class="c">add address=192.168.230.2/24 interface=ether2-wan2 comment=&quot;WAN ISP B&quot;</span><span class="n"></span></div><div class="l"><span class="c">add address=172.16.2.1/24 interface=ether3-lan comment=&quot;LAN&quot;</span><span class="n"></span></div><div class="l gap"></div><div class="l"><span class="c">/ip firewall mangle</span><span class="n">2) Marca as conexões que ENTRAM por cada provedor (para que a resposta saia pelo mesmo provedor por onde chegou)</span></div><div class="l"><span class="c">add chain=input in-interface=ether1-wan1 action=mark-connection new-connection-mark=traffic-wan1</span><span class="n"></span></div><div class="l"><span class="c">add chain=input in-interface=ether2-wan2 action=mark-connection new-connection-mark=traffic-wan2</span><span class="n"></span></div><div class="l gap"></div><div class="l"><span class="c">add chain=output connection-mark=traffic-wan1 action=mark-routing new-routing-mark=to-wan1</span><span class="n">3) Tráfego gerado pelo próprio roteador: manda pelo mesmo provedor da conexão</span></div><div class="l"><span class="c">add chain=output connection-mark=traffic-wan2 action=mark-routing new-routing-mark=to-wan2</span><span class="n"></span></div><div class="l gap"></div><div class="l"><span class="c">add chain=prerouting dst-address=192.168.102.0/24 action=accept in-interface=ether3-lan</span><span class="n">4) Tráfego da LAN destinado às redes diretamente conectadas das WANs: aceita sem marcar (não entra no balanceamento)</span></div><div class="l"><span class="c">add chain=prerouting dst-address=192.168.230.0/24 action=accept in-interface=ether3-lan</span><span class="n"></span></div><div class="l gap"></div><div class="l"><span class="c">add chain=prerouting dst-address-type=!local in-interface=ether3-lan per-connection-classifier=both-addresses-and-ports:2/0 action=mark-connection new-connection-mark=traffic-wan1 passthrough=yes</span><span class="n">5) PCC: divide as conexões da LAN em 2 grupos pelo hash de IP de origem/destino + portas. &quot;dst-address-type=!local&quot; ignora o tráfego que vai para o próprio roteador. Grupo 0 -&gt; provedor A; grupo 1 -&gt; provedor B</span></div><div class="l"><span class="c">add chain=prerouting dst-address-type=!local in-interface=ether3-lan per-connection-classifier=both-addresses-and-ports:2/1 action=mark-connection new-connection-mark=traffic-wan2 passthrough=yes</span><span class="n"></span></div><div class="l gap"></div><div class="l"><span class="c">add chain=prerouting connection-mark=traffic-wan1 in-interface=ether3-lan action=mark-routing new-routing-mark=to-wan1</span><span class="n">6) Converte a marca de conexão em marca de rota (define o gateway de saída)</span></div><div class="l"><span class="c">add chain=prerouting connection-mark=traffic-wan2 in-interface=ether3-lan action=mark-routing new-routing-mark=to-wan2</span><span class="n"></span></div><div class="l gap"></div><div class="l"><span class="c">/ip route</span><span class="n">7) Rotas para cada provedor, usadas pelas marcas de rota. check-gateway=ping desativa a rota se o gateway parar de responder</span></div><div class="l"><span class="c">add dst-address=0.0.0.0/0 gateway=192.168.102.1 routing-mark=to-wan1 check-gateway=ping</span><span class="n"></span></div><div class="l"><span class="c">add dst-address=0.0.0.0/0 gateway=192.168.230.1 routing-mark=to-wan2 check-gateway=ping</span><span class="n"></span></div><div class="l gap"></div><div class="l"><span class="c">add dst-address=0.0.0.0/0 gateway=192.168.102.1 distance=1 check-gateway=ping</span><span class="n">8) Failover: rotas padrão sem marca. A de menor distance (provedor A) é a principal; se cair, a de distance 2 (provedor B) assume</span></div><div class="l"><span class="c">add dst-address=0.0.0.0/0 gateway=192.168.230.1 distance=2 check-gateway=ping</span><span class="n"></span></div><div class="l gap"></div><div class="l"><span class="c">/ip firewall nat</span><span class="n">9) NAT (masquerade): troca o IP da LAN pelo IP da WAN por onde o tráfego sai</span></div><div class="l"><span class="c">add chain=srcnat out-interface=ether1-wan1 action=masquerade</span><span class="n"></span></div><div class="l"><span class="c">add chain=srcnat out-interface=ether2-wan2 action=masquerade</span><span class="n"></span></div></div></div>
+<p><strong>Tradução da conclusão:</strong> com essa configuração funcionando, se um dos provedores cair (o ping para o
+gateway dele não responder), a internet não para, porque o tráfego passa pelo outro link. Os downloads
+também podem terminar mais rápido, porque todos os links são usados ao mesmo tempo.</p>
+<blockquote>
+<p><strong>Correções em relação ao original:</strong></p>
+<ul>
+<li>
+<p>No original, <code>both-addresses-and-ports</code> tinha um caractere invisível (hífen suave) que faz o
+  comando falhar ao colar. Aqui foi corrigido.</p>
+</li>
+<li>
+<p>No original, as regras de PCC estavam quebradas em duas linhas (<code>new-</code> / <code>connection-mark</code>).
+  Aqui estão em uma linha só.</p>
+</li>
+<li>
+<p>Em RouterOS v7, <code>routing-mark</code> nas rotas foi substituído por tabelas de roteamento
+  (<code>/routing table add name=to-wan1 fib</code> e <code>routing-table=to-wan1</code> na rota). O exemplo acima é de RouterOS v6.</p>
+</li>
+</ul>
+</blockquote>
+<hr />
+<h2 id="15-glossário">15. Glossário</h2>
+<div class="tabela"><table>
+<thead>
+<tr>
+<th>Termo</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LOS</strong></td>
+<td><em>Loss Of Signal</em>: a OLT não recebe sinal da ONU (problema físico: fibra, conector).</td>
+</tr>
+<tr>
+<td><strong>LOSi</strong></td>
+<td>LOS de uma ONU específica (<em>LOS of ONU i</em>).</td>
+</tr>
+<tr>
+<td><strong>DyingGasp</strong></td>
+<td>Aviso enviado pela ONU ao perder energia (desligada da tomada).</td>
+</tr>
+<tr>
+<td><strong>OMCI</strong></td>
+<td>Canal de gerência entre OLT e ONU. <code>OMCC State: enable</code> = gerência funcionando.</td>
+</tr>
+<tr>
+<td><strong>SIR / PIR</strong></td>
+<td>Banda garantida (<em>Sustained</em>) / banda máxima (<em>Peak</em>).</td>
+</tr>
+<tr>
+<td><strong>DBA</strong></td>
+<td>Alocação dinâmica de banda de subida.</td>
+</tr>
+<tr>
+<td><strong>Bridge</strong> (<code>from-internet</code>)</td>
+<td>A ONU só repassa; o IP do aparelho vem da rede do provedor.</td>
+</tr>
+<tr>
+<td><strong>Router</strong> (<code>from-onu</code>)</td>
+<td>A ONU faz NAT/DHCP e entrega IP para a LAN.</td>
+</tr>
+<tr>
+<td><strong>VEIP</strong></td>
+<td>Interface virtual que liga o lado GPON à parte roteador da ONU.</td>
+</tr>
+<tr>
+<td><strong>NetNumen</strong></td>
+<td>Software de gerência de rede da ZTE.</td>
+</tr>
+<tr>
+<td><strong>PCC</strong></td>
+<td><em>Per Connection Classifier</em> do MikroTik: divide conexões entre links.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="16-observações-e-cuidados">16. Observações e cuidados</h2>
+<ul>
+<li><strong>Sempre grave</strong> a configuração com <code>write</code> depois de alterar a OLT.</li>
+<li><strong>SNMP <code>public</code> com <code>rw</code></strong> permite alterar a OLT por SNMP; troque a comunidade e restrinja por IP.</li>
+<li><strong>Wi-Fi <code>open-system</code></strong> deixa a rede sem senha; use WPA2 em produção.</li>
+<li><strong><code>reset-card</code> e <code>swap</code></strong> derrubam clientes; use em janela de manutenção.</li>
+<li><strong><code>restore factory</code></strong> apaga a configuração interna da ONU.</li>
+<li>Os nomes, SNs, MACs, IPs e senhas dos exemplos são fictícios ou do autor original; troque pelos da sua rede.</li>
+<li>Alguns comandos variam conforme a versão de firmware da OLT (C300 x C320, V1.x x V2.x).
+  Em caso de erro, use <code>?</code> para ver a sintaxe aceita.</li>
+</ul>
+<hr />
+<h2 id="17-mapa-dos-arquivos-originais">17. Mapa dos arquivos originais</h2>
+<div class="tabela"><table>
+<thead>
+<tr>
+<th>Arquivo original (indonésio)</th>
+<th>Tradução</th>
+<th>Seção</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>00. Config Awal OLT</code></td>
+<td>Configuração inicial da OLT</td>
+<td>2, 3, 4, 5</td>
+</tr>
+<tr>
+<td><code>00. Perintah Dasar OLT</code></td>
+<td>Comandos básicos da OLT</td>
+<td>6, 7, 8</td>
+</tr>
+<tr>
+<td><code>01. Cek Detail Config di Interface ke arah ONT</code></td>
+<td>Ver configuração da interface em direção à ONT</td>
+<td>6.1</td>
+</tr>
+<tr>
+<td><code>02. Cek Status Interface ONT</code></td>
+<td>Ver status da interface da ONT</td>
+<td>6.2</td>
+</tr>
+<tr>
+<td><code>03. Cek Nilai Optik ONT</code></td>
+<td>Ver valores ópticos da ONT</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td><code>04. Cek Utilisasi Bandwith Link ONT Real Time</code></td>
+<td>Ver uso de banda da ONT em tempo real</td>
+<td>6.4</td>
+</tr>
+<tr>
+<td><code>05. Cek ONT Uptime dan History</code></td>
+<td>Ver uptime e histórico da ONT</td>
+<td>6.5</td>
+</tr>
+<tr>
+<td><code>06. Cek Mac Address Perangkat yang terkoneksi ke ONT</code></td>
+<td>Ver MAC dos aparelhos conectados à ONT</td>
+<td>6.6</td>
+</tr>
+<tr>
+<td><code>07. Cek ONT Version</code></td>
+<td>Ver versão da ONT</td>
+<td>6.7</td>
+</tr>
+<tr>
+<td><code>08. Cek Status Port di ONT</code></td>
+<td>Ver status das portas da ONT</td>
+<td>6.8</td>
+</tr>
+<tr>
+<td><code>09. Restart ONT</code></td>
+<td>Reiniciar a ONT</td>
+<td>7.1</td>
+</tr>
+<tr>
+<td><code>10. Shutdown Port 1 di ONT</code></td>
+<td>Desligar a porta 1 da ONT</td>
+<td>7.3</td>
+</tr>
+<tr>
+<td><code>11. Cek Konfigurasi PON ONU</code></td>
+<td>Ver configuração PON da ONU</td>
+<td>6.9</td>
+</tr>
+<tr>
+<td><code>12. Cek Onu Baru atau Belum Terdaftar</code></td>
+<td>Ver ONU nova ou não registrada</td>
+<td>5.1</td>
+</tr>
+<tr>
+<td><code>Change GPON ONU SN</code></td>
+<td>Trocar SN da ONU</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>Config PON-ONU Global PPPoE</code></td>
+<td>Configuração PPPoE da ONU</td>
+<td>11</td>
+</tr>
+<tr>
+<td><code>Daftar ONU Baru (UNCFG)</code></td>
+<td>Registrar ONU nova</td>
+<td>5.2</td>
+</tr>
+<tr>
+<td><code>Enable Web WAN remote</code></td>
+<td>Liberar acesso web pela WAN</td>
+<td>10</td>
+</tr>
+<tr>
+<td><code>GPON PROFILE</code></td>
+<td>Perfil GPON</td>
+<td>12</td>
+</tr>
+<tr>
+<td><code>Mikrotik LoadBalance FailOver</code></td>
+<td>MikroTik balanceamento + failover</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>PON Config ONU-TYPE</code></td>
+<td>Cadastro de tipos de ONU</td>
+<td>13</td>
+</tr>
+<tr>
+<td><code>README.md</code></td>
+<td>Título do repositório</td>
+<td>-</td>
+</tr>
+</tbody>
+</table></div>
+</main>
+<a class="topo" href="#inicio">Topo</a>
+<script>
+  document.querySelectorAll('[data-bloco]').forEach(function (bloco) {
+    var botao = bloco.querySelector('button');
+    botao.addEventListener('click', function () {
+      var texto = Array.from(bloco.querySelectorAll('.c'))
+        .map(function (c) { return c.textContent; })
+        .filter(function (t) { return t.trim() !== ''; })
+        .join('\n') + '\n';
+      var ok = function () {
+        botao.textContent = 'Copiado';
+        setTimeout(function () { botao.textContent = 'Copiar comandos'; }, 1500);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(texto).then(ok);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = texto; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta); ok();
+      }
+    });
+  });
+</script>
+</body>
+</html>
